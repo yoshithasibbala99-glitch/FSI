@@ -24,23 +24,30 @@ df["Region"] = df["Region"].str.upper().str.strip()
 df = df.groupby("Region").mean(numeric_only=True).reset_index()
 
 # =========================
+# # ======================
 # LOAD SHAPEFILE
-# =========================
+# ======================
 gdf = gpd.read_file("ap_kar_shapefile.shp")
 
-# Detect correct column
-if "NAME_2" in gdf.columns:
-    gdf = gdf.rename(columns={"NAME_2": "Region"})
-elif "DISTRICT" in gdf.columns:
-    gdf = gdf.rename(columns={"DISTRICT": "Region"})
-elif "shapeName" in gdf.columns:
-    gdf = gdf.rename(columns={"shapeName": "Region"})
+st.write("🔍 Shapefile Columns:", gdf.columns)
+
+# Try all possible names
+possible_cols = ["NAME_2", "DISTRICT", "shapeName", "ADM2_NAME", "NAME"]
+
+found = None
+for col in possible_cols:
+    if col in gdf.columns:
+        found = col
+        break
+
+if found:
+    st.success(f"✅ Using column: {found}")
+    gdf = gdf.rename(columns={found: "Region"})
 else:
-    st.error("❌ No district column found in shapefile")
+    st.error("❌ No valid district column found")
     st.stop()
 
 gdf["Region"] = gdf["Region"].str.upper().str.strip()
-
 # =========================
 # MERGE DATA
 # =========================
